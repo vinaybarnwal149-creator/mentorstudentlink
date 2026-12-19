@@ -17,7 +17,14 @@ import { createSessionsRouter } from './routes/sessions.js';
 export function createApp(store: DataStore, getIo: () => SocketIOServer | null = () => null): Express {
   const app = express();
 
-  app.use(helmet());
+  // Required behind Railway / Render / Vercel reverse proxies for rate-limiting & client IP
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(
     cors({
       origin: getAllowedOrigins(),

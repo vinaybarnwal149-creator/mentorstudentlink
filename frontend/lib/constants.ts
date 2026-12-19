@@ -13,6 +13,35 @@ export const LANGUAGES: { id: LanguageId; label: string; ext: string }[] = [
   { id: 'sql', label: 'SQL', ext: 'sql' },
 ];
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
-export const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:4000';
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const isHostedBrowser =
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
+
+function resolveHostedUrl(raw: string | undefined, localFallback: string, varName: string): string {
+  const cleaned = raw?.trim().replace(/\/+$/, '');
+  if (isHostedBrowser) {
+    if (!cleaned || !cleaned.startsWith('https://') || cleaned.includes('localhost') || cleaned.includes('127.0.0.1')) {
+      console.error(`${varName} must be an https:// non-localhost URL in hosted production.`);
+      return '';
+    }
+    return cleaned;
+  }
+  return cleaned || localFallback;
+}
+
+export const API_URL = resolveHostedUrl(
+  process.env.NEXT_PUBLIC_API_URL,
+  'http://localhost:4000',
+  'NEXT_PUBLIC_API_URL',
+);
+
+export const SOCKET_URL = resolveHostedUrl(
+  process.env.NEXT_PUBLIC_SOCKET_URL,
+  'http://localhost:4000',
+  'NEXT_PUBLIC_SOCKET_URL',
+);
+
+export const APP_URL =
+  process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '') ||
+  (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');

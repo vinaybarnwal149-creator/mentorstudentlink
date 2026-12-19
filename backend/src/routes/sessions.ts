@@ -48,8 +48,10 @@ export function createSessionsRouter(store: DataStore, getIo: () => SocketIOServ
           title: req.body.title,
           language: req.body.language,
         });
-        const baseUrl = getAllowedOrigins()[0] ?? 'http://localhost:3000';
-        const inviteUrl = `${baseUrl.replace(/\/$/, '')}/join/${session.inviteToken}`;
+        const allowed = getAllowedOrigins();
+        const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin.replace(/\/+$/, '') : '';
+        const baseUrl = (reqOrigin && allowed.includes(reqOrigin) ? reqOrigin : allowed[0]) ?? 'http://localhost:3000';
+        const inviteUrl = `${baseUrl}/join/${session.inviteToken}`;
         res.status(201).json({ session, inviteUrl });
       } catch (err) {
         next(err);

@@ -19,6 +19,13 @@ export async function getAccessToken(): Promise<string | null> {
 }
 
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!API_URL) {
+    throw new ApiError(
+      500,
+      'CONFIG_ERROR',
+      'NEXT_PUBLIC_API_URL is not configured in the deployment environment.',
+    );
+  }
   const token = await getAccessToken();
   const headers = new Headers(init.headers);
   if (!headers.has('Content-Type') && init.body) {
